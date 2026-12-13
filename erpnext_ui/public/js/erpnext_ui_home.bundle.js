@@ -7,6 +7,7 @@ import { mountApps } from "./home/apps.js";
 import { registerArt } from "./home/icons.js";
 import { art } from "./home/icons3d.js";
 import { glyph } from "./home/glyphs.js";
+import { addProfileMenu } from "./home/profile_menu.js";
 
 // Every app icon carries the colour drawing and the tile glyph; CSS shows the
 // one the user's icon style asks for.
@@ -42,6 +43,11 @@ function mount(state, pack) {
 	state.page.set_title(__("Home"));
 	state.page.clear_menu && state.page.clear_menu();
 	state.page.set_secondary_action && state.page.set_secondary_action(__("Refresh"), () => load(state, state.pack, { refresh: true }), "refresh");
+	try {
+		addProfileMenu(state.page);
+	} catch (e) {
+		console.error("erpnext_ui: profile menu not added", e);
+	}
 	return load(state, pack);
 }
 
