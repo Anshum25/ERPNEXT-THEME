@@ -46,15 +46,24 @@ async function workspaceContent(page) {
 	}
 }
 
-function itemRoute(type, name, isQuery) {
+function itemRoute(type, name, isQuery, extra = {}) {
 	if (!name) return "#";
 	const t = String(type || "DocType").toLowerCase();
 	if (t === "url") return name;
 	if (t === "dashboard") return `/desk/dashboard-view/${encodeURIComponent(name)}`;
-	return frappe.utils.generate_route({ type: t === "doctype" ? "doctype" : t, name, is_query_report: isQuery ? 1 : 0 });
+	return frappe.utils.generate_route({ type: t === "doctype" ? "doctype" : t, name, is_query_report: isQuery ? 1 : 0, ...extra });
 }
 
-const shortcutRoute = (s) => (s.type === "URL" ? s.url : itemRoute(s.type, s.link_to, s.type === "Report" && s.is_query_report !== 0));
+// doc_view ("New", "Report Builder", "Kanban", ...) and kanban_board as
+// Frappe's own shortcut widget passes them, so "New Sales Invoice" opens a
+// new form rather than the list.
+const shortcutRoute = (s) =>
+	s.type === "URL"
+		? s.url
+		: itemRoute(s.type, s.link_to, s.type === "Report" && s.is_query_report !== 0, {
+				doc_view: s.doc_view || undefined,
+				kanban_board: s.kanban_board || undefined,
+		  });
 
 /* ---------- Classic Business: structured workspace ---------- */
 async function workspace(root, pack, data) {

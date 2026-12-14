@@ -46,7 +46,7 @@ export const v16Adapter = {
 		const $ = env.win && (env.win.jQuery || env.win.$);
 		if ($ && env.win.document) {
 			$(env.win.document).on("page-change", () => {
-				const route = typeof f.get_route === "function" ? f.get_route() : [];
+				const route = (typeof f.get_route === "function" && f.get_route()) || [];
 				for (const fn of this.routeListeners) {
 					try {
 						fn(route);

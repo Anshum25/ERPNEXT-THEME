@@ -211,7 +211,9 @@ export class ModulePage {
 	}
 
 	route() {
-		return typeof frappe !== "undefined" && typeof frappe.get_route === "function" ? frappe.get_route() : [];
+		// get_route() can be null while Frappe is still routing (seen on 16.24).
+		const route = typeof frappe !== "undefined" && typeof frappe.get_route === "function" ? frappe.get_route() : null;
+		return Array.isArray(route) ? route : [];
 	}
 
 	/** Returns true once the page was handled (or needs nothing); `last` = stop waiting for data. */
